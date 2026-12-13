@@ -424,3 +424,12 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Local Google Desktop OAuth files (never part of the application)
+client_secret*.json
+client.json
+credentials.json
+*.dpapi
+*.dpapi.tmp
+
+!src/SlauLab.App/Properties/PublishProfiles/Standalone.pubxml

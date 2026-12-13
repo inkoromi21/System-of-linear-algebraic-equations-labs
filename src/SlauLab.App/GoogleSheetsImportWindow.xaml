@@ -1,0 +1,22 @@
+<Window x:Class="SlauLab.App.GoogleSheetsImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Импорт из Google Таблиц" Width="520" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FocusManager.FocusedElement="{Binding ElementName=LinkText}"
+        Background="{StaticResource WindowBackgroundBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <StackPanel Margin="20">
+        <Label Content="Ссылка на Google Таблицу" Target="{Binding ElementName=LinkText}"/>
+        <TextBox x:Name="LinkText" MaxLength="8192"/>
+        <TextBlock Text="Для закрытой таблицы может потребоваться вход в Google."
+                   TextWrapping="Wrap" Foreground="{StaticResource TableHeaderTextBrush}" Margin="0,8,0,0"/>
+        <TextBlock x:Name="Status" Visibility="Collapsed" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite" Margin="0,8,0,0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="ImportButton" Content="Импортировать" Click="OnImport" IsDefault="True"
+                    Background="#0969DA" Foreground="White" BorderBrush="#0969DA" FontWeight="SemiBold" Margin="0,0,10,0"/>
+            <Button Content="Отмена" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

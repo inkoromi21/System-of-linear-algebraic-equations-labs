@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SlauLab.App/SlauLab.App.csproj" />
+    <Project Path="src/SlauLab.Core/SlauLab.Core.csproj" />
+    <Project Path="src/SlauLab.Data/SlauLab.Data.csproj" />
+  </Folder>
+</Solution>

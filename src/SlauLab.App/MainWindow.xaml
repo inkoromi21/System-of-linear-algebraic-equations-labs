@@ -1,0 +1,134 @@
+<Window x:Class="SlauLab.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Методы решения СЛАУ"
+        Width="960" Height="500" MinWidth="820" MinHeight="420"
+        SizeToContent="Manual" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBackgroundBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border MinHeight="33" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1">
+            <Menu Background="Transparent" Padding="4,0,0,0" FontSize="15" VerticalAlignment="Center">
+                <MenuItem Header="_Файл" Margin="0,0,12,0" VerticalContentAlignment="Center">
+                    <MenuItem x:Name="ImportExcel" Header="Импорт из Excel" Click="ImportExcelClick"/>
+                    <MenuItem x:Name="ImportGoogleSheets" Header="Импорт из Google Таблиц" Click="ImportGoogleSheetsClick"/>
+                    <MenuItem x:Name="ExportExcel" Header="Экспорт в Excel" Click="ExportExcelClick"/>
+                    <MenuItem x:Name="ExportGoogleSheets" Header="Экспорт в Google Таблицы" Click="ExportGoogleSheetsClick"/>
+                </MenuItem>
+            </Menu>
+        </Border>
+
+        <Border Grid.Row="1" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1"
+                Padding="18,8">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Label VerticalAlignment="Center" Content="Размер матрицы:" Target="{Binding ElementName=MatrixSize}" Margin="0,0,10,0"/>
+                    <TextBox x:Name="MatrixSize" Width="78"
+                             AutomationProperties.Name="Размер матрицы"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Label VerticalAlignment="Center" Content="Знаков после запятой:" Target="{Binding ElementName=DecimalPlaces}" Margin="0,0,10,0"/>
+                    <TextBox x:Name="DecimalPlaces" Width="78"
+                             AutomationProperties.Name="Знаков после запятой"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="2" SizeChanged="WorkspaceSizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="1"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Margin="18,10,18,10" VerticalAlignment="Top">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Name="InputHeading" Text="Исходные данные" Style="{StaticResource SectionHeading}" Margin="0,0,0,10"/>
+
+                <Border Grid.Row="1" Style="{StaticResource TableFrame}">
+                    <DataGrid x:Name="InputTable" Style="{StaticResource Table}" FrozenColumnCount="1"
+                              PreviewMouseLeftButtonDown="EditInputCell"
+                              AutomationProperties.Name="Матрица A и вектор B">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№" Width="42" IsReadOnly="True"
+                                                HeaderStyle="{StaticResource TableColumnHeader}" CellStyle="{StaticResource RowNumberCell}"
+                                                ElementStyle="{StaticResource TableCellText}" Binding="{Binding Number}"/>
+                            <DataGridTextColumn Header="B" Width="*" MinWidth="70"
+                                                HeaderStyle="{StaticResource RightHandSideHeader}" CellStyle="{StaticResource RightHandSideCell}"
+                                                ElementStyle="{StaticResource TableCellText}" EditingElementStyle="{StaticResource TableCellEditor}"
+                                                Binding="{Binding B}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+
+                <Grid x:Name="GenerationArea" Grid.Row="2" Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="GenerationHeading" Text="Случайная генерация" Margin="0,0,0,10"/>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal">
+                        <Label VerticalAlignment="Center" Content="От" Target="{Binding ElementName=RandomFrom}" Margin="0,0,10,0"/>
+                        <TextBox x:Name="RandomFrom" Text="-10" Width="54" AutomationProperties.Name="От"/>
+                        <Label VerticalAlignment="Center" Content="До" Target="{Binding ElementName=RandomTo}" Margin="12,0,10,0"/>
+                        <TextBox x:Name="RandomTo" Text="10" Width="54" AutomationProperties.Name="До"/>
+                        <CheckBox x:Name="Fractional" Content="Дробные числа" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Row="2" x:Name="GenerateButton" Content="Сгенерировать" Margin="0,10,0,0" Click="GenerateClick"/>
+                </Grid>
+            </Grid>
+
+            <Border Grid.Column="1" Background="{StaticResource DividerBrush}"/>
+
+            <Grid Grid.Column="2" Margin="18,10,18,10" VerticalAlignment="Top">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Name="ResultHeading" Text="Результаты" Style="{StaticResource SectionHeading}" Margin="0,0,0,10"/>
+
+                <Border Grid.Row="1" Style="{StaticResource TableFrame}">
+                    <DataGrid x:Name="ResultsTable" Style="{StaticResource Table}" IsReadOnly="True"
+                              AutomationProperties.Name="Сравнительная таблица результатов">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="X" Width="0.9*" MinWidth="86" HeaderStyle="{StaticResource TableColumnHeader}"
+                                                ElementStyle="{StaticResource TableCellText}" Binding="{Binding Label}"/>
+                            <DataGridTextColumn Header="Гаусс" Width="1*" MinWidth="66" HeaderStyle="{StaticResource TableColumnHeader}"
+                                                ElementStyle="{StaticResource TableCellText}" Binding="{Binding Gaussian}"/>
+                            <DataGridTextColumn Header="Жордан — Гаусс" Width="1.45*" MinWidth="120" HeaderStyle="{StaticResource TableColumnHeader}"
+                                                ElementStyle="{StaticResource TableCellText}" Binding="{Binding Jordan}"/>
+                            <DataGridTextColumn Header="Крамер" Width="1*" MinWidth="70" HeaderStyle="{StaticResource TableColumnHeader}"
+                                                ElementStyle="{StaticResource TableCellText}" Binding="{Binding Cramer}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="3" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0"
+                Padding="18,8">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="CalculateButton" Content="Рассчитать" Width="135" Click="CalculateClick"
+                        Background="#0969DA" Foreground="White" BorderBrush="#0969DA" FontWeight="SemiBold"/>
+                <Button Content="Очистить" Width="135" Margin="10,0,0,0" Click="ClearClick"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
